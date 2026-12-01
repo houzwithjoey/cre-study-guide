@@ -1,5 +1,5 @@
 // Offline cache for the CRE Study Guide. The version changes on every build, so updates install automatically.
-const CACHE='cre-guide-f1060524bb';
+const CACHE='cre-guide-ac855efe88';
 const FILES=['./','index.html','zh.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'fonts/inter.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
