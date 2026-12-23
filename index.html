@@ -989,7 +989,7 @@ html.is-dark .pager .next{color:#111118}
 <div class="scrim" id="scrim"></div>
 <div class="main-col">
 <div class="topbar">
-  <button class="icon-btn" id="menu-btn" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="icon-btn" id="menu-btn" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
   <div class="crumbs" id="crumbs"></div>
   <button class="icon-btn" type="button" data-open-search aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <a class="lang-btn" href="zh.html" hreflang="zh-Hans" lang="zh-Hans" data-lang-link title="切换到简体中文">中文</a>
@@ -9281,6 +9281,56 @@ document.querySelectorAll('[data-lang-link]').forEach(function(a){a.addEventList
       if(l&&(r.updated||0)<=(l.updated||0))return;if(dirty[k])return;notes[k]={text:r.text||'',updated:r.updated||0,src:r.src||{}};
       if(k===topic&&document.activeElement===ta)return;if(k===topic)ta.dataset.topic='';});saveLocal();if(!panel.hidden)render();else marks();});
   }catch(e){}})();
+})();
+</script>
+<style>
+/* Ask a question: docks on the right on wide screens; the sidebar folds away and the page narrows so both stay visible */
+@media (min-width:1100px){
+  body.ask-docked .qa,body.ask-docked .ac-panel{top:0;bottom:0;right:0;left:auto;width:400px;max-height:none;border-radius:0;border:0;border-left:1px solid var(--rule);box-shadow:-10px 0 30px rgba(0,0,0,.08);z-index:35;padding-top:env(safe-area-inset-top,0px)}
+  body.ask-docked .ac-panel{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;overflow-y:auto}
+  body.ask-docked .qa-body{flex:1}
+  body.ask-docked .app{padding-right:400px}
+  body.ask-docked .qa-fab,body.ask-docked .ac-fab{right:416px}
+}
+@media (min-width:900px){body.ask-docked .side{position:fixed;left:0;top:0;bottom:0;height:auto;transform:translateX(-102%);transition:transform .2s ease}
+  body.ask-docked.side-open .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  body.ask-docked.side-open .scrim{display:block;position:fixed;inset:0;z-index:25;background:rgba(10,10,14,.4)}
+  body.ask-docked #menu-btn{display:inline-flex}}
+</style>
+<script>
+(function(){
+  function sync(){var open=['qa-panel','ac-panel'].some(function(id){var p=document.getElementById(id);return p&&!p.hidden});
+    var was=document.body.classList.contains('ask-docked');if(open===was)return;
+    document.body.classList.toggle('ask-docked',open);if(!open)document.body.classList.remove('side-open');
+    if(open){var nx=document.getElementById('nt-panel');if(nx&&!nx.hidden){var c=document.getElementById('nt-x');c&&c.click();}}
+    window.dispatchEvent(new Event('resize'));}
+  function bind(){['qa-panel','ac-panel'].forEach(function(id){var p=document.getElementById(id);if(!p||p.__dock)return;p.__dock=1;
+    new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']});});
+    var nt=document.getElementById('nt-panel');if(nt&&!nt.__dock){nt.__dock=1;new MutationObserver(function(){if(!nt.hidden&&document.body.classList.contains('ask-docked')){
+      var c=document.getElementById('qa-close')||document.querySelector('.ac-panel .ac-x');if(c)c.click();}}).observe(nt,{attributes:true,attributeFilter:['hidden']});}
+    sync();}
+  bind();document.addEventListener('DOMContentLoaded',bind);window.addEventListener('load',bind);
+})();
+</script>
+<style>
+/* Desktop: the ☰ button hides or shows the sidebar; the choice is remembered in this browser */
+#menu-btn{border-color:transparent;background:transparent;color:var(--muted)}#menu-btn:hover{background:var(--sunk);color:var(--ink)}#menu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
+@media (min-width:900px){#menu-btn{display:inline-flex}body.side-hidden:not(.nt-open):not(.ask-docked) .side{display:none}}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('menu-btn');if(!b)return;
+  var zh=(document.documentElement.lang||'').indexOf('zh')===0;
+  var T=zh?{hide:'隐藏侧边栏',show:'显示侧边栏',open:'打开导航'}:{hide:'Hide sidebar',show:'Show sidebar',open:'Open navigation'};
+  var wide=function(){return matchMedia('(min-width:900px)').matches};
+  var docked=function(){var c=document.body.classList;return c.contains('nt-open')||c.contains('ask-docked')};
+  function label(){var t=!wide()?T.open:docked()?T.open:(document.body.classList.contains('side-hidden')?T.show:T.hide);b.setAttribute('aria-label',t);b.title=t;}
+  try{if(localStorage.getItem('cre-side-hidden')==='1')document.body.classList.add('side-hidden')}catch(e){}
+  b.addEventListener('click',function(e){if(!wide()||docked())return;e.stopImmediatePropagation();
+    var h=document.body.classList.toggle('side-hidden');document.body.classList.remove('side-open');
+    try{localStorage.setItem('cre-side-hidden',h?'1':'0')}catch(err){}label();window.dispatchEvent(new Event('resize'));},true);
+  new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',label);label();
 })();
 </script>
 <script>
